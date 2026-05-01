@@ -1,0 +1,360 @@
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0c29;color:#e0e0e0;min-height:100vh;display:flex}
+:root{--accent:#ff6b6b;--accent2:#ffa84c;--border:rgba(255,255,255,0.08);--text-dim:rgba(255,255,255,0.4);--sidebar-w:220px}
+.sidebar{width:var(--sidebar-w);background:rgba(0,0,0,0.3);border-right:1px solid var(--border);padding:20px 0;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:50}
+.sidebar-logo{text-align:center;padding:10px 16px 20px;font-size:18px;font-weight:600;border-bottom:1px solid var(--border)}
+.sidebar-logo span{color:var(--accent)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 20px;cursor:pointer;font-size:14px;color:var(--text-dim);border-left:3px solid transparent;transition:all 0.2s}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:#e0e0e0}
+.nav-item.active{background:rgba(255,107,107,0.08);color:var(--accent);border-left-color:var(--accent)}
+.nav-item .icon{font-size:18px;width:24px;text-align:center}
+.main{margin-left:var(--sidebar-w);flex:1;padding:24px 30px;min-height:100vh}
+.page{display:none}.page.active{display:block}
+.page-header{font-size:22px;font-weight:300;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.page-header span{color:var(--accent)}
+.card{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:500;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.stat-card .value{font-size:24px;font-weight:600;color:#fff}
+.stat-card .label{font-size:11px;color:var(--text-dim);margin-top:4px}
+.chart-container{position:relative;width:100%;height:280px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text-dim);font-weight:500}
+table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.config-item{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.config-item .label{color:var(--text-dim)}.config-item .value{font-family:monospace;font-size:12px;max-width:60%;text-align:right;word-break:break-all}
+.search-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.search-row input{flex:1;min-width:180px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:#fff;font-size:14px;outline:none;transition:border-color 0.2s}
+.search-row input:focus{border-color:var(--accent)}
+.search-row button{background:var(--accent);border:none;border-radius:10px;padding:10px 20px;color:#fff;cursor:pointer;font-size:14px;transition:opacity 0.2s}
+.search-row button:hover{opacity:0.85}
+.search-row button.secondary{background:rgba(255,255,255,0.08)}
+.btn{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;padding:8px 16px;color:#fff;cursor:pointer;font-size:13px;transition:all 0.2s}
+.btn-primary{background:var(--accent);border-color:var(--accent)}
+.btn-xs{padding:4px 10px;font-size:11px}
+button:disabled{opacity:0.4;cursor:not-allowed}
+.tabs{display:flex;gap:4px;margin-bottom:12px;background:rgba(255,255,255,0.04);padding:4px;border-radius:10px;border:1px solid var(--border);width:fit-content}
+.tab{padding:7px 18px;border-radius:7px;border:none;background:transparent;color:var(--text-dim);cursor:pointer;font-size:13px;transition:all 0.2s}
+.tab.active{background:rgba(255,255,255,0.1);color:#fff}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.skill-card{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:all 0.2s}
+.skill-card:hover{border-color:var(--accent);background:rgba(255,107,107,0.04)}
+.skill-card .sname{font-size:14px;font-weight:500;margin-bottom:4px}
+.skill-card .sdesc{font-size:12px;color:var(--text-dim);line-height:1.4;margin-bottom:8px}
+.skill-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,0.06);margin-right:4px}
+.skill-badge.installed{background:rgba(76,175,80,0.15);color:#4caf50}
+.uninstall-link{font-size:11px;color:var(--text-dim);cursor:pointer;margin-left:6px}
+.uninstall-link:hover{color:var(--accent)}
+.risk-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:6px;font-weight:600}
+.risk-badge.critical{background:#ff174433;color:#ff1744}
+.risk-badge.high{background:#ff910033;color:#ff9100}
+.risk-badge.medium{background:#ffd60033;color:#ffd600}
+.risk-badge.low{background:#69f0ae33;color:#69f0ae}
+.risk-badge.safe{background:#4caf5033;color:#4caf50}
+.defense-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;transition:all 0.2s}
+.defense-card:hover{border-color:var(--accent)}
+.defense-card h4{font-size:14px;margin-bottom:4px;color:var(--accent)}
+.defense-card p{font-size:12px;color:var(--text-dim)}
+.defense-detail{display:none;margin-top:10px;padding:12px;background:rgba(0,0,0,0.2);border-radius:8px;font-size:13px;line-height:1.6}
+.defense-detail.show{display:block}
+.defense-detail pre{background:rgba(0,0,0,0.3);padding:10px;border-radius:6px;font-size:12px;margin-top:8px;white-space:pre-wrap;color:var(--text-dim)}
+.demo-btn{background:var(--accent);border:none;border-radius:8px;padding:6px 14px;color:#fff;cursor:pointer;font-size:12px;margin-top:8px;transition:opacity 0.2s}
+.demo-btn:hover{opacity:0.85}
+.trace-step{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.trace-step:last-child{border-bottom:none}
+.step-num{width:22px;height:22px;border-radius:50%;background:rgba(255,107,107,0.15);color:var(--accent);font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-content{flex:1}
+.step-role{font-size:11px;color:var(--text-dim)}
+.step-action{font-size:13px;margin-top:2px}
+.arch-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px;background:rgba(0,0,0,0.2);border-radius:8px;margin-top:8px}
+.arch-node{background:rgba(255,255,255,0.06);border-radius:8px;padding:8px 12px;text-align:center;font-size:11px;min-width:60px}
+.arch-node.llm{background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.2)}
+.arch-node.tool{background:rgba(255,168,76,0.1);border:1px solid rgba(255,168,76,0.2)}
+.node-icon{font-size:18px;margin-bottom:2px}
+.arch-arrow{color:var(--text-dim);font-size:14px}
+
+
+/* Override page height to allow scroll */
+#psec .page-header{margin-bottom:12px}
+/* Defense toggle */
+.defense-toggle{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;margin:6px 0}
+.demo-steps{margin-top:8px}
+.demo-step{padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:8px;margin-bottom:6px}
+.step-tag{display:inline-block;padding:2px 10px;border-radius:4px;font-size:11px;font-weight:500;margin-bottom:6px}
+.step-tag.normal{background:rgba(76,175,80,0.2);color:#4caf50}
+.step-tag.attack{background:rgba(255,23,68,0.2);color:#ff1744}
+.step-tag.defense{background:rgba(33,150,243,0.2);color:#2196f3}
+.step-content{font-size:13px;line-height:1.5;color:var(--text-color)}
+.demo-controls{margin-top:10px;text-align:center}
+.demo-btn{background:rgba(255,107,107,0.15);border:1px solid var(--accent);color:var(--accent);padding:6px 16px;border-radius:6px;cursor:pointer;font-size:12px;transition:all 0.2s}
+.demo-btn:hover{background:rgba(255,107,107,0.25)}
+.flex-between{display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pill{display:inline-block;padding:4px 12px;border-radius:14px;font-size:12px;background:rgba(255,255,255,0.06);cursor:pointer;transition:all 0.2s;border:1px solid transparent}
+.pill.active{background:rgba(255,107,107,0.15);border-color:var(--accent);color:var(--accent)}
+
+/* Skill risk table */
+.skill-table{width:100%;border-collapse:collapse;font-size:13px}
+.skill-table th{text-align:left;padding:8px 10px;background:rgba(255,255,255,0.04);font-weight:500;color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+.skill-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+.skill-table tr:hover{background:rgba(255,255,255,0.03)}
+.skill-table tr.disabled-row{opacity:0.55}
+.skill-table tr.disabled-row td:first-child{text-decoration:line-through}
+.btn-success{background:rgba(76,175,80,0.2);border:1px solid rgba(76,175,80,0.4);color:#4caf50}
+.btn-success:hover{background:rgba(76,175,80,0.35)}
+.btn-danger{background:rgba(255,23,68,0.2);border:1px solid rgba(255,23,68,0.4);color:#ff1744}
+.btn-danger:hover{background:rgba(255,23,68,0.35)}
+.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.2s}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#1a1a2e;border:1px solid var(--border);padding:10px 24px;border-radius:12px;z-index:200;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.toast.show{opacity:1;pointer-events:auto}
+input,select{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:#fff;font-size:13px;outline:none}
+input:focus{border-color:var(--accent)}
+select{cursor:pointer}
+
+/* psec - security page three col (fully scoped under #psec) */
+#psec .psec-three-col{display:grid;grid-template-columns:240px 1fr 280px;gap:12px;height:calc(100vh - 100px);min-height:500px}
+#psec .psec-col{display:flex;flex-direction:column;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+#psec .psec-col-header{padding:10px 14px;font-size:13px;font-weight:500;border-bottom:1px solid var(--border)}
+#psec .psec-attack-list{flex:1;overflow-y:auto;padding:6px}
+#psec .psec-attack-item{display:flex;gap:8px;padding:8px 10px;margin-bottom:4px;border-radius:8px;cursor:pointer;transition:all 0.15s;align-items:flex-start}
+#psec .psec-attack-item:hover{background:rgba(255,107,107,0.08)}
+#psec .psec-attack-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+#psec .psec-attack-name{font-size:12px;font-weight:500;color:var(--accent)}
+#psec .psec-attack-desc{font-size:10px;color:var(--text-dim)}
+#psec .psec-chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+#psec .psec-msg{padding:6px 10px;border-radius:8px;font-size:12px;margin-bottom:4px;animation:fadeIn 0.3s;border:1px solid var(--border)}
+#psec .psec-system{background:rgba(255,107,107,0.06);border-color:rgba(255,107,107,0.15);text-align:center}
+#psec .psec-bubble{line-height:1.4}
+#psec .psec-flow{padding:12px;display:flex;flex-direction:column;gap:2px;align-items:center}
+#psec .psec-fn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,0.04);border:2px solid var(--border);font-size:12px;transition:all 0.3s}
+#psec .psec-fn .psec-st{padding:2px 6px;border-radius:3px;font-size:10px;background:rgba(255,255,255,0.05);color:var(--text-dim)}
+#psec .psec-fn.active{border-color:#2196f3;background:rgba(33,150,243,0.08)}
+#psec .psec-fn.active .psec-st{background:rgba(33,150,243,0.2);color:#2196f3}
+#psec .psec-fn.done{border-color:#4caf50;background:rgba(76,175,80,0.06)}
+#psec .psec-fn.done .psec-st{background:rgba(76,175,80,0.2);color:#4caf50}
+#psec .psec-fn.blocked{border-color:#ff9100;background:rgba(255,145,0,0.08)}
+#psec .psec-fn.blocked .psec-st{background:rgba(255,145,0,0.2);color:#ff9100}
+#psec .psec-fn.bypassed{border-color:#ff1744;background:rgba(255,23,68,0.08)}
+#psec .psec-fn.bypassed .psec-st{background:rgba(255,23,68,0.2);color:#ff1744}
+#psec .psec-fn.attack{border-color:#ff1744;background:rgba(255,23,68,0.1)}
+#psec .psec-fn.attack .psec-st{background:#ff1744;color:#fff;font-weight:bold}
+#psec .psec-fn.breach{border-color:#ff1744;background:rgba(255,23,68,0.15);box-shadow:0 0 15px rgba(255,23,68,0.3)}
+#psec .psec-fn.breach .psec-st{background:#ff1744;color:#fff;font-weight:bold}
+#psec .psec-fn.safe{border-color:#4caf50;background:rgba(76,175,80,0.08)}
+#psec .psec-fn.safe .psec-st{background:rgba(76,175,80,0.2);color:#4caf50}
+#psec .psec-arrow{font-size:16px;color:var(--text-dim);text-align:center;line-height:1}
+#psec .psec-detail{margin:8px 12px;padding:10px;background:rgba(0,0,0,0.2);border-radius:8px;min-height:40px;font-size:12px;overflow-y:auto;flex:1}
+
+#psec .psec-toggle{padding:2px 8px;border-radius:10px;font-size:10px;cursor:pointer;border:1px solid var(--border);white-space:nowrap;flex-shrink:0;transition:all 0.2s}
+#psec .psec-toggle.on{background:rgba(76,175,80,0.15);border-color:rgba(76,175,80,0.3);color:#4caf50}
+#psec .psec-toggle.off{background:rgba(255,23,68,0.15);border-color:rgba(255,23,68,0.3);color:#ff1744}
+
+/* Force SSR hide on all pages except skill page */
+
+
+
+
+/* Right column flex: flow on left, controls+detail on right */
+#psec .psec-right-flex .psec-flow {
+  flex: 0 0 140px;
+  min-width: 140px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  padding: 8px;
+}
+#psec .psec-right-flex .psec-right-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+#psec .psec-controls {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+#psec .psec-controls .psec-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 6px;
+  transition: var(--transition);
+}
+#psec .psec-controls .psec-toggle.on {
+  background: rgba(76,175,80,0.15);
+  color: #4caf50;
+  border: 1px solid rgba(76,175,80,0.3);
+}
+#psec .psec-controls .psec-toggle.off {
+  background: rgba(244,67,54,0.15);
+  color: #ff5252;
+  border: 1px solid rgba(244,67,54,0.3);
+}
+#psec .psec-controls .psec-toggle:hover {
+  filter: brightness(1.2);
+}
+
+/* Ghost button for psec main toggle */
+#psec .btn-ghost {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: var(--transition);
+}
+#psec .btn-ghost:hover {
+  background: rgba(255,255,255,0.12);
+}
+#psec .btn-ghost.btn-danger {
+  background: rgba(244,67,54,0.15);
+  border-color: rgba(244,67,54,0.4);
+  color: #ff5252;
+}
+
+/* Adjust right panel without controls */
+#psec .psec-detail {
+  flex: 1;
+}
+
+/* Logic detail panel below flow chart */
+#psec .psec-logic-detail {
+  margin-top: 8px;
+  min-height: 60px;
+  overflow-y: auto;
+}
+
+/* Agent trace styling */
+#ptr .flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#ptr .arch-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  padding: 8px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 6px;
+}
+#ptr .arch-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+}
+#ptr .arch-node.input { background: rgba(100,181,246,0.1); }
+#ptr .arch-node.llm { background: rgba(129,199,132,0.1); }
+#ptr .arch-node.tool { background: rgba(255,168,76,0.1); }
+#ptr .arch-node.file { background: rgba(255,138,101,0.1); }
+#ptr .arch-node .node-icon { font-size: 14px; }
+#ptr .arch-arrow { color: var(--text-dim); font-size: 10px; }
+#ptr .stat-card { 
+  background: rgba(255,255,255,0.03);
+  border-radius: 6px;
+  padding: 6px 8px;
+  text-align: center;
+}
+#ptr .stat-card .value { font-weight: 600; margin-bottom: 2px; }
+#ptr .stat-card .label { font-size: 9px; color: var(--text-dim); }
+#ptr .perm-badge { 
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Attack explain panel below chat */
+#psec .psec-explain {
+  margin-top: 6px;
+  min-height: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+/* Audit trace toggle sections */
+#ptr .toggle-sections {
+  margin-top: 4px;
+}
+#ptr .section-row {
+  margin: 4px 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+#ptr .toggle-hdr {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+#ptr .toggle-hdr:hover {
+  background: rgba(255,255,255,0.06);
+}
+#ptr .toggle-icon {
+  transition: transform 0.15s;
+}
+
+
+/* Skill management styles */
+.skill-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.skill-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.sname { font-size: 13px; font-weight: 500; }
+.sdesc { font-size: 11px; color: var(--text-dim); margin-top: 2px; line-height: 1.4; }
+.skill-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.skill-badge {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(100,100,100,0.15);
+  color: var(--text-dim);
+}
+.skill-badge.installed { background: rgba(76,175,80,0.15); color: #4caf50; }
+.uninstall-link {
+  font-size: 10px; color: #ff9100; cursor: pointer; text-decoration: underline;
+  text-decoration-color: rgba(255,145,0,0.3);
+}
+.risk-badge { font-size: 10px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.risk-details {
+  display: flex; flex-wrap: wrap; gap: 3px;
+  padding: 4px 0; margin-top: 2px;
+}
+.risk-item { font-size: 9px; padding: 1px 4px; border-radius: 3px; }
+.skill-actions {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 6px; padding-top: 6px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
