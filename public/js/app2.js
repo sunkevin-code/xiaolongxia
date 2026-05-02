@@ -182,24 +182,19 @@ function psecBuildAttacks(){
 
 function psecToggleDefense(){
   psecGlobalDefense=!psecGlobalDefense;
-  psecUpdateDefenseBadge();
+  var sw=$('psecToggleSwitch'),st=$('psecToggleStatus');
+  if(sw)sw.className='sw-tr '+(psecGlobalDefense?'on':'off');
+  if(st){st.textContent=psecGlobalDefense?'已开启':'\u5df2\u5173\u95ed';st.style.color=psecGlobalDefense?'#4caf50':'#ff5252';}
+  psecUpdateBadges();
   psecRenderAttackLogic();
 }
 
-function psecUpdateDefenseBadge(){
-  var badge=$('psecDefenseBadge');
-  if(!badge)return;
-  if(psecGlobalDefense){
-    badge.innerHTML='🛡️ 防御开启';
-    badge.style.background='rgba(76,175,80,0.15)';
-    badge.style.color='#4caf50';
-    badge.style.border='1px solid rgba(76,175,80,0.3)';
-  } else {
-    badge.innerHTML='❌ 防御关闭';
-    badge.style.background='rgba(100,100,100,0.15)';
-    badge.style.color='var(--text-dim)';
-    badge.style.border='1px solid rgba(100,100,100,0.3)';
-  }
+function psecUpdateBadges(){
+  document.querySelectorAll('.psec-attack-card').forEach(function(c){
+    var b=c.querySelector('.ac-badge');if(!b)return;
+    b.className='ac-badge '+(psecGlobalDefense?'defense':'attack');
+    b.textContent=psecGlobalDefense?'\ud83d\udee1':'\u2694\ufe0f';
+  });
 }
 
 function psecToggleReal(id,enable){
