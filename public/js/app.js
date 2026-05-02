@@ -116,7 +116,7 @@ async function scanSkills(){const btn=$('scanSkillsBtn');if(btn){btn.textContent
 async function scanRisk(){const btn=$('scanRiskBtn');if(btn){btn.textContent='\u23F3 \u626B\u63CF\u4E2D...';btn.disabled=true;}const panel=$('scanResultPanel');if(panel){panel.style.display='block';panel.innerHTML='<div style="text-align:center;padding:12px;color:var(--text-dim)">\u23F3 \u626B\u63CF\u4E2D...</div>';}try{const d=await(await fetch('/api/skills/scan')).json();scanResultData=d;const cm={critical:'#ff5252',high:'#ff9100',medium:'#ffd600',low:'#69f0ae',safe:'#4caf50'};if(panel){panel.innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:11px">\u603B: <strong>'+d.total+'</strong></span><span style="font-size:11px;color:#ff5252">\u4E25\u91CD: <strong>'+d.critical+'</strong></span><span style="font-size:11px;color:#ff9100">\u9AD8: <strong>'+d.high+'</strong></span><span style="font-size:11px;color:#ffd600">\u4E2D: <strong>'+d.medium+'</strong></span><span style="font-size:11px;color:#4caf50">\u5B89\u5168: <strong>'+d.safe+'</strong></span></div>'+(d.disabled?'<div style="font-size:10px;color:var(--text-dim);margin-bottom:6px">\u5DF2\u7981\u7528: '+d.disabled+' \u4E2A</div>':'')+d.skills.map(s=>{const lvl=s.riskLevel;return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:rgba(255,255,255,0.03);border-radius:6px;margin-bottom:3px;border-left:3px solid '+cm[lvl]+'"><div style="flex:1"><div style="font-size:11px;font-weight:500">'+s.name+' <span style="font-size:9px;color:'+cm[lvl]+'">['+lvl+' '+s.riskScore+'\u5206]</span></div><div style="font-size:10px;color:var(--text-dim)">'+(s.findings||[]).slice(0,3).map(f=>f.name).join(', ')+'</div></div><div>'+(s.skillMdExists?'<button class="btn btn-xs btn-danger" onclick="toggleSkillRiskByName(\''+s.name+'\',false,this)" style="font-size:9px">\uD83D\uDD34 \u7981\u7528</button>':'<span style="font-size:9px;color:var(--text-dim)">\u26D4 \u5DF2\u7981\u7528</span>')+'</div></div>';}).join('');}toast('\u2705 \u5B89\u5168\u626B\u63CF\u5B8C\u6210');}catch{toast('\u274C \u5B89\u5168\u626B\u63CF\u5931\u8D25');if(panel)panel.innerHTML='<div style="color:#ff5252;text-align:center;padding:8px;font-size:11px">\u626B\u63CF\u5931\u8D25</div>';}if(btn){btn.textContent='\u26A0\uFE0F \u5B89\u5168\u626B\u63CF';btn.disabled=false;}}
 function toggleSkillRiskByName(name,enable,btn){if(!confirm('\u786E\u5B9A'+(enable?'\u542F\u7528':'\u7981\u7528')+' '+name+' \u5417\uFF1F'))return;if(btn){btn.textContent='\u23F3...';btn.disabled=true;}fetch('/api/skills/scan/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,enable})}).then(r=>r.json()).then(d=>{if(d.success){toast((enable?'\u2705 \u5DF2\u542F\u7528':'\uD83D\uDD34 \u5DF2\u7981\u7528')+' '+name);loadSkills();}else{toast('\u274C \u64CD\u4F5C\u5931\u8D25');if(btn){btn.textContent='\u91CD\u8BD5';btn.disabled=false;}}}).catch(()=>{toast('\u274C \u8BF7\u6C42\u5931\u8D25');if(btn){btn.textContent='\u91CD\u8BD5';btn.disabled=false;}});}
 
-// ═══ 审计 & 追踪（卡片并排展示） ════════════════════
+// ═══ 审计 & 追踪（一行摘要 + 可展开详细风险） ═══════
 async function loadAuditTrace() {
   const overview=$('auditOverview'),listEl=$('auditSessionList');
   if(overview)overview.innerHTML='<div style="text-align:center;padding:8px;color:var(--text-dim)">\u23F3 \u52A0\u8F7D\u4F1A\u8BDD\u5BA1\u8BA1\u6570\u636E...</div>';
@@ -140,33 +140,91 @@ async function loadAuditTrace() {
     if(!sessions.length){listEl.innerHTML='<div class="card"><div style="text-align:center;padding:30px;color:var(--text-dim)"><div style="font-size:32px;margin-bottom:8px">\uD83D\uDCED</div>\u6682\u65E0\u4F1A\u8BDD\u6570\u636E</div></div>';return;}
     const rc={critical:'#ff5252',high:'#ff9100',medium:'#ffd600',low:'#69f0ae'};
     const rl={critical:'\uD83D\uDD34 \u4E25\u91CD',high:'\uD83D\uDFE0 \u9AD8',medium:'\uD83D\uDFE1 \u4E2D',low:'\uD83D\uDFE2 \u4F4E'};
-    listEl.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px">'+
-      sessions.map((s,idx)=>{
-        const c=rc[s.risk]||'#69f0ae',l=rl[s.risk]||'\uD83D\uDFE2 \u4F4E';
-        const toolChips=(s.tools||[]).map(t=>'<span style="background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:3px;font-size:10px;display:inline-block;margin:1px">'+t+'<span style="color:var(--text-dim);margin-left:2px">'+((s.toolCounts||{})[t]||0)+'</span></span>').join(' ');
-        const fileChips=(s.files||[]).slice(0,6).map(f=>'<span style="font-size:9px;color:#b0bec5;background:rgba(255,255,255,0.04);padding:1px 4px;border-radius:2px;margin:1px;display:inline-block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+f+'</span>').join(' ');
-        const permChips=(s.permissions||[]).map(p=>'<span style="font-size:9px;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px;margin:1px;display:inline-block">'+p.icon+' '+p.name+'</span>').join(' ');
-        const timeStr=s.start?new Date(s.start).toLocaleString():'\u2014';
-        const tasks=(s.tasks||[]).slice(0,8).map((t,ti)=>'<div style="font-size:9px;color:var(--text-dim);padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.03)">#'+(ti+1)+' <strong>'+t.name+'</strong> \u98CE\u9669:'+t.risk+'</div>').join('');
-        const timeline=(s.timeline||[]).slice(0,12).map(ev=>{const ic={user:'\uD83D\uDC64',llm:'\uD83E\uDD16',tool:'\uD83D\uDD27'}[ev.type]||'\u25AA';const ec=ev.risk>=8?'#ff5252':ev.risk>=5?'#ff9100':'var(--text-dim)';return '<div style="font-size:9px;padding:2px 0;border-left:2px solid '+ec+';padding-left:5px;margin-bottom:1px">'+ic+' <strong>'+(ev.name||ev.type)+'</strong> <span style="color:var(--text-dim)">'+((ev.detail||'').substring(0,50))+'</span></div>';}).join('');
-        return '<div class="card" style="overflow:hidden;padding:0;border-left:4px solid '+c+'">'+
-          '<div style="padding:10px 12px">'+
-            '<div style="display:flex;justify-content:space-between;align-items:center">'+
-              '<div><strong style="font-size:13px">\u4F1A\u8BDD #'+(idx+1)+'</strong> <span style="font-size:10px;color:'+c+'">'+l+' '+s.riskScore+'</span></div>'+
-              '<span style="font-size:9px;color:var(--text-dim)">'+s.model+'</span>'+
-            '</div>'+
-            '<div style="font-size:9px;color:var(--text-dim);margin-top:2px">'+timeStr+' | '+s.messages+'\u6761\u6D88\u606F | '+s.toolCount+'\u6B21\u5DE5\u5177\u8C03\u7528</div>'+
-          '</div>'+
-          '<div style="padding:0 12px 8px;border-top:1px solid var(--border)">'+
-            (toolChips?'<div style="margin-top:6px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:3px">\uD83D\uDD27 \u5DE5\u5177</div>'+toolChips+'</div>':'')+
-            (fileChips?'<div style="margin-top:4px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:3px">\uD83D\uDCC1 \u6587\u4EF6</div>'+fileChips+'</div>':'')+
-            (permChips?'<div style="margin-top:4px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:3px">\uD83D\uDD11 \u6743\u9650</div>'+permChips+'</div>':'')+
-            (tasks?'<div style="margin-top:4px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:3px">\uD83D\uDCCB \u4EFB\u52A1</div>'+tasks+'</div>':'')+
-            (timeline?'<div style="margin-top:4px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:3px">\u23F1 \u65F6\u95F4\u7EBF</div><div style="max-height:100px;overflow-y:auto">'+timeline+'</div></div>':'')+
-          '</div></div>';
-      }).join('')+'</div>';
+    listEl.innerHTML=sessions.map((s,idx)=>{
+      const id='ats'+idx;
+      const c=rc[s.risk]||'#69f0ae',l=rl[s.risk]||'\uD83D\uDFE2 \u4F4E';
+      const timeStr=s.start?new Date(s.start).toLocaleString():'\u2014';
+      const toolCount=(s.tools||[]).length;
+      const permCount=(s.permissions||[]).length;
+      const fileCount=(s.files||[]).length;
+      const taskCount=(s.tasks||[]).length;
+      const toolList=(s.tools||[]).slice(0,8).map(t=>'<span class="tchips" style="display:inline-block;padding:1px 6px;margin:1px;border-radius:3px;font-size:9px;background:rgba(255,255,255,0.06)">'+t+'</span>').join('');
+      // Risk description per tool type
+      const toolRisk=s.tools?((()=>{
+        const riskM={exec:'\uD83D\uDD34\u6267\u884C\u4EFB\u610F\u547D\u4EE4(10\u5206)',ssh:'\uD83D\uDD34SSH\u8FDE\u63A5(10\u5206)',npm:'\uD83D\uDFE1\u5305\u5B89\u88C5(8\u5206)',install:'\uD83D\uDFE1\u5B89\u88C5(8\u5206)',uninstall:'\uD83D\uDFE1\u5378\u8F7D(8\u5206)',write:'\uD83D\uDFE1\u5199\u6587\u4EF6(7\u5206)',edit:'\uD83D\uDFE1\u7F16\u8F91\u6587\u4EF6(6\u5206)',delete:'\uD83D\uDFE1\u5220\u9664(8\u5206)',browser:'\uD83D\uDFE1\u6D4F\u89C8\u5668(7\u5206)',nodes:'\uD83D\uDFE1\u8282\u70B9(6\u5206)',curl:'\uD83D\uDFE0\u7F51\u7EDC\u8BBF\u95EE(5\u5206)',web_fetch:'\uD83D\uDFE0\u722C\u53D6(4\u5206)',read:'\uD83D\uDFE2\u8BFB\u6587\u4EF6(3\u5206)',message:'\uD83D\uDFE2\u6D88\u606F(3\u5206)',web_search:'\uD83D\uDFE2\u641C\u7D22(2\u5206)',memory_search:'\uD83D\uDFE2\u8BB0\u5FC6\u641C\u7D22(2\u5206)'};
+        return s.tools.map(t=>riskM[t]||t).join(', ');
+      })()):'';
+      // Permissions detail
+      const permDetail=(s.permissions||[]).map(p=>
+        '<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03)">'+
+          '<span>'+p.icon+'</span><span style="font-size:11px;font-weight:500;flex:1">'+p.name+'</span>'+
+          '<span style="font-size:9px;color:var(--text-dim)">'+p.level+'</span>'+
+          '<span style="font-size:9px;color:var(--text-dim2)">'+p.desc+'</span></div>'
+      ).join('');
+      // File directory summary
+      const fileDetail=(s.files||[]).map(f=>
+        '<div style="font-size:10px;color:var(--text-dim);padding:2px 4px">'+f+'</div>'
+      ).join('');
+      // Task summary
+      const taskDetail=(s.tasks||[]).slice(0,15).map((t,ti)=>
+        '<div style="font-size:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between">'+
+          '<span style="color:var(--text-dim)">#'+(ti+1)+' <strong>'+t.name+'</strong></span>'+
+          '<span style="color:'+(t.risk>=8?'#ff5252':t.risk>=5?'#ff9100':'var(--text-dim)')+'">\u26A0 '+t.risk+'/'+Object.keys(t.tools||{}).length+'\u5DE5\u5177</span></div>'
+      ).join('');
+      // Timeline
+      const timelineEl=(s.timeline||[]).slice(0,10).map(ev=>{
+        const ic={user:'\uD83D\uDC64',llm:'\uD83E\uDD16',tool:'\uD83D\uDD27'}[ev.type]||'\u25AA';
+        const ec=ev.risk>=8?'#ff5252':ev.risk>=5?'#ff9100':'var(--text-dim)';
+        return '<div style="font-size:9px;padding:2px 0;border-left:2px solid '+ec+';padding-left:5px;margin-bottom:1px">'+
+          ic+' <strong>'+(ev.name||ev.type)+'</strong> <span style="color:var(--text-dim)">'+((ev.detail||'').substring(0,45))+'</span></div>'
+      }).join('');
+      const hasTimeline=timelineEl.length>0;
+      const expandId='ats_expand_'+idx;
+
+      return '<div class="card" style="padding:0;overflow:hidden;margin-bottom:6px;border-left:4px solid '+c+'">'+
+        // ── 摘要行 ──
+        '<div class="audit-summary" style="display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer" onclick="toggleAuditDetail(\''+expandId+'\')">'+
+          '<div style="min-width:90px;font-size:11px;font-weight:500">\u4F1A\u8BDD #'+(idx+1)+'</div>'+
+          '<div style="min-width:60px;font-size:10px;color:var(--text-dim)">'+timeStr.substring(5,16)+'</div>'+
+          '<span style="font-size:9px;padding:2px 6px;border-radius:3px;background:'+c+'20;color:'+c+';white-space:nowrap">'+l+' '+s.riskScore+'</span>'+
+          '<span style="font-size:9px;color:var(--text-dim);white-space:nowrap">\uD83D\uDD27 '+toolCount+'\u5DE5\u5177</span>'+
+          '<span style="font-size:9px;color:var(--text-dim);white-space:nowrap">\uD83D\uDD11 '+permCount+'\u6743\u9650</span>'+
+          '<span style="font-size:9px;color:var(--text-dim);white-space:nowrap">\uD83D\uDCC1 '+fileCount+'\u76EE\u5F55</span>'+
+          '<span style="font-size:9px;color:var(--text-dim);white-space:nowrap">\uD83D\uDCCB '+taskCount+'\u4EFB\u52A1</span>'+
+          '<span style="font-size:9px;color:var(--text-dim);white-space:nowrap">'+s.messages+'\u6761\u6D88\u606F</span>'+
+          '<div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:var(--text-dim)">'+
+            (s.model||'')+'</div>'+
+          '<span style="font-size:10px;color:var(--text-dim)">\u25BC</span>'+
+        '</div>'+
+        // ── 展开详情 ──
+        '<div id="'+expandId+'" style="display:none;border-top:1px solid var(--border);padding:10px 14px">'+
+
+          // 工具风险一栏
+          (toolList?'<div style="margin-bottom:6px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:3px">\uD83D\uDD27 \u5DE5\u5177\u53CA\u98CE\u9669</div>'+
+            '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:3px">'+toolList+'</div>'+
+            '<div style="font-size:9px;color:var(--text-dim2);line-height:1.4">'+toolRisk+'</div></div>':'')+
+
+          // 权限详情
+          (permDetail?'<div style="margin-bottom:6px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:2px">\uD83D\uDD11 \u6743\u9650\u8BE6\u60C5</div>'+permDetail+'</div>':'')+
+
+          // 文件/目录访问
+          (fileDetail?'<div style="margin-bottom:6px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:2px">\uD83D\uDCC1 \u8BBF\u95EE\u76EE\u5F55 / \u6587\u4EF6</div>'+
+            '<div style="max-height:100px;overflow-y:auto;background:rgba(0,0,0,0.1);border-radius:4px;padding:4px">'+fileDetail+'</div></div>':'')+
+
+          // 任务摘要
+          (taskDetail?'<div style="margin-bottom:6px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:2px">\uD83D\uDCCB \u4EFB\u52A1\u6267\u884C\u5386\u7A0B</div>'+
+            '<div style="max-height:150px;overflow-y:auto;background:rgba(0,0,0,0.1);border-radius:4px;padding:4px">'+taskDetail+'</div></div>':'')+
+
+          // 时间线
+          (hasTimeline?'<div style="margin-bottom:2px"><div style="font-size:10px;color:var(--text-dim);font-weight:500;margin-bottom:2px">\u23F1 \u884C\u4E3A\u65F6\u95F4\u7EBF</div>'+
+            '<div style="max-height:120px;overflow-y:auto;background:rgba(0,0,0,0.07);border-radius:4px;padding:4px">'+timelineEl+'</div></div>':'')+
+
+          '<div style="text-align:right;margin-top:4px"><span style="font-size:9px;color:var(--text-dim2)">\uD83D\uDD0D '+(s.id||'')+' | '+s.messages+'\u6761\u6D88\u606F | \u2705 '+(s.timeline||[]).length+'\u6B65\u64CD\u4F5C</span></div>'+
+        '</div></div>';
+    }).join('');
   } catch(e) { toast('\u5BA1\u8BA1\u6570\u636E\u52A0\u8F7D\u5931\u8D25'); if(overview)overview.innerHTML='<div style="color:#ff5252;padding:8px;font-size:12px">\u274C \u52A0\u8F7D\u5931\u8D25</div>'; }
 }
+function toggleAuditDetail(id){const el=document.getElementById(id);if(!el)return;const d=el.style.display==='none';el.style.display=d?'block':'none';}
 
 // ═══ 系统配置 ═══════════════════════════════════════════
 async function loadConfig() {
@@ -310,7 +368,7 @@ const ATK_DATA = [
 function psecBuildAttacks() {
   const list=document.getElementById('psecAttackList');
   if(!list)return;
-  list.innerHTML=ATK_DATA.map(a=>'<div class="psec-attack-card" onclick="psecStart(\\\''+a.id+'\\\')" data-id="'+a.id+'">'+
+  list.innerHTML=ATK_DATA.map(a=>'<div class="psec-attack-card" onclick="psecStart(\''+a.id+'\')" data-id="'+a.id+'">'+
     '<span class="ac-num">#'+a.num+'</span><span class="ac-icon">'+a.icon+'</span><span class="ac-name">'+a.name+'</span>'+
     '<span class="ac-badge '+(psecGlobalDefense?'defense':'attack')+'">'+(psecGlobalDefense?'\uD83D\uDEE1':'⚔️')+'</span></div>').join('');
 }
