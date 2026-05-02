@@ -2,3 +2,7 @@ node_modules/
 tmp/
 *.log
 .env
+.git-credentials
+.gitconfig.local
+deploy.sh
+release.sh

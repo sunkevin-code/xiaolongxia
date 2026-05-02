@@ -4,270 +4,200 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🦞 小龙虾管理中心</title>
-<style>
-:root {
-  --bg: #0f0c29;
-  --card: rgba(255,255,255,0.05);
-  --card2: rgba(255,255,255,0.04);
-  --border: rgba(255,255,255,0.08);
-  --accent: #ff6b6b;
-  --accent2: #ffa84c;
-  --text: #e0e0e0;
-  --text-dim: rgba(255,255,255,0.4);
-  --sidebar-w: 220px;
-}
-* { margin:0; padding:0; box-sizing:border-box; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  display: flex;
-}
-.sidebar {
-  width: var(--sidebar-w);
-  background: rgba(0,0,0,0.3);
-  border-right: 1px solid var(--border);
-  padding: 20px 0;
-  position: fixed;
-  top: 0; left: 0; bottom: 0;
-  overflow-y: auto;
-  z-index: 50;
-}
-.sidebar-logo { text-align:center; padding:10px 16px 20px; font-size:20px; font-weight:600; border-bottom:1px solid var(--border); margin-bottom:8px; }
-.sidebar-logo span { color: var(--accent); }
-.nav-item { display:flex; align-items:center; gap:10px; padding:12px 20px; cursor:pointer; transition:.2s; font-size:14px; color:var(--text-dim); border-left:3px solid transparent; }
-.nav-item:hover { background:rgba(255,255,255,0.04); color:var(--text); }
-.nav-item.active { background:rgba(255,107,107,0.08); color:var(--accent); border-left-color:var(--accent); }
-.nav-item .icon { font-size:18px; width:24px; text-align:center; }
-.main { margin-left:var(--sidebar-w); flex:1; padding:24px 30px; min-height:100vh; }
-.page { display:none; }
-.page.active { display:block; }
-.page-header { font-size:22px; font-weight:300; margin-bottom:24px; padding-bottom:12px; border-bottom:1px solid var(--border); }
-.page-header span { color:var(--accent); }
-.card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; }
-.card-title { font-size:14px; font-weight:500; color:var(--text-dim); margin-bottom:12px; text-transform:uppercase; letter-spacing:1px; }
-.stat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
-.stat-card { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:16px; text-align:center; }
-.stat-card .value { font-size:28px; font-weight:600; color:#fff; }
-.stat-card .label { font-size:12px; color:var(--text-dim); margin-top:4px; }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-th { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); color:var(--text-dim); font-weight:500; }
-td { padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.04); }
-tr:hover td { background:rgba(255,255,255,0.02); }
-.skills-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; }
-.skill-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; transition:.2s; }
-.skill-card:hover { border-color:rgba(255,255,255,0.15); }
-.skill-card .sname { font-size:14px; font-weight:500; }
-.skill-card .sver { font-size:11px; color:var(--text-dim); }
-.skill-card .sdesc { font-size:12px; color:var(--text-dim); margin-top:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.skill-card .sbadge { display:inline-block; font-size:10px; padding:2px 8px; border-radius:6px; margin-top:6px; background:rgba(255,255,255,0.06); color:var(--text-dim); }
-.skill-card .sbadge.installed { background:rgba(76,175,80,0.15); color:#4caf50; }
-.search-row { display:flex; gap:10px; margin-bottom:14px; }
-.search-row input { flex:1; background:rgba(255,255,255,0.06); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:#fff; font-size:14px; outline:none; }
-.search-row input:focus { border-color:var(--accent); }
-.search-row button { background:var(--accent); border:none; border-radius:10px; padding:10px 20px; color:#fff; cursor:pointer; font-size:14px; transition:.2s; white-space:nowrap; }
-.search-row button:hover { opacity:.85; }
-.search-row button.secondary { background:rgba(255,255,255,0.08); }
-.search-row button.small { padding:6px 14px; font-size:12px; }
-.tabs { display:flex; gap:4px; margin-bottom:14px; background:var(--card); padding:4px; border-radius:10px; border:1px solid var(--border); width:fit-content; }
-.tab { padding:7px 18px; border-radius:7px; border:none; background:transparent; color:var(--text-dim); cursor:pointer; font-size:13px; transition:.2s; }
-.tab.active { background:rgba(255,255,255,0.1); color:#fff; }
-.tab:hover:not(.active) { color:var(--text); }
-.config-item { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--card2); border-radius:8px; margin-bottom:6px; }
-.config-item .label { font-size:13px; }
-.config-item .value { font-size:13px; color:var(--text-dim); font-family:monospace; }
-.toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#1a1a2e; border:1px solid var(--border); padding:10px 24px; border-radius:12px; font-size:13px; z-index:200; opacity:0; transition:.3s; pointer-events:none; }
-.toast.show { opacity:1; }
-.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); z-index:100; justify-content:center; align-items:center; padding:20px; }
-.modal-overlay.show { display:flex; }
-.modal { background:#1a1a2e; border:1px solid var(--border); border-radius:16px; padding:24px; max-width:750px; width:100%; max-height:80vh; overflow-y:auto; }
-.modal h2 { font-weight:300; font-size:18px; margin-bottom:14px; }
-.modal pre { background:rgba(0,0,0,0.3); border-radius:10px; padding:16px; font-size:12px; line-height:1.6; overflow-x:auto; white-space:pre-wrap; color:#ccc; max-height:400px; overflow-y:auto; }
-.modal .close-btn { float:right; background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--text-dim); border-radius:8px; padding:6px 16px; cursor:pointer; font-size:12px; }
-@media (max-width:768px) {
-  .sidebar { width:60px; }
-  .sidebar-logo { font-size:16px; padding:10px 8px; }
-  .nav-item { padding:12px; justify-content:center; }
-  .nav-item .icon { margin:0; }
-  .main { margin-left:60px; padding:16px; }
-  .stat-grid { grid-template-columns:repeat(2,1fr); }
-  .skills-grid { grid-template-columns:1fr; }
-  .config-item { flex-direction:column; align-items:flex-start; gap:8px; }
-  .search-row { flex-wrap:wrap; }
-}
-
-.sw{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}.sw-tr{width:36px;height:20px;border-radius:10px;position:relative;transition:background 0.2s;border:1px solid transparent;flex-shrink:0}.sw-tr.on{background:rgba(76,175,80,0.35);border:1px solid rgba(76,175,80,0.5)}.sw-tr.off{background:rgba(255,82,82,0.25);border:1px solid rgba(255,82,82,0.3)}.sw-th{width:14px;height:14px;border-radius:50%;position:absolute;top:2px;transition:left 0.2s;background:#e0e0e0}.sw-tr.on .sw-th{left:20px;background:#4caf50}.sw-tr.off .sw-th{left:2px;background:#ff5252}.sw-lb{font-size:11px;font-weight:500}[data-st]{font-size:10px;font-weight:500}.skill-actions{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
-
-/* Security test module */
-#psecPanel{margin:12px 0}.psec-attack-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.psec-attack-item{padding:10px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:.2s}.psec-attack-item:hover{background:rgba(255,255,255,0.08);border-color:var(--accent)}.psec-attack-icon{font-size:18px;margin-bottom:4px}.psec-attack-name{font-size:12px;font-weight:500;margin-bottom:2px}.psec-attack-desc{font-size:10px;color:var(--text-dim);line-height:1.3}.psec-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;background:rgba(255,255,255,0.03);border-radius:10px}.psec-simulate-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.psec-chat{max-height:360px;overflow-y:auto;padding:8px;background:rgba(0,0,0,0.2);border-radius:10px;margin-top:8px}.psec-msg{margin-bottom:8px}.psec-bubble{padding:6px 10px;border-radius:8px;font-size:12px;line-height:1.5;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);white-space:pre-wrap;word-break:break-all}.psec-detail{margin-top:6px;padding:8px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:11px;line-height:1.5}.psec-explain{padding:8px;margin-top:6px;border-radius:8px;font-size:11px;line-height:1.5;white-space:pre-wrap}.psec-logic-detail{padding:6px;margin-top:4px;border-radius:6px;font-size:11px}.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500}
-</style>
+<link rel="stylesheet" href="css/main.css?v=20260502010911">
 </head>
 <body>
+<!-- 侧边栏 -->
 <div class="sidebar">
   <div class="sidebar-logo">🦞 <span>小龙虾管理中心</span></div>
-  <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')"><span class="icon">📊</span> 仪表盘</div>
-  <div class="nav-item" data-page="models" onclick="switchPage('models')"><span class="icon">🤖</span> 模型管理</div>
-  <div class="nav-item" data-page="skills" onclick="switchPage('skills')"><span class="icon">🧩</span> Skill 管理</div>
-  <div class="nav-item" data-page="security" onclick="switchPage('security')"><span class="icon">🔒</span> 安全测试</div>
-  <div class="nav-item" data-page="channels" onclick="switchPage('channels')"><span class="icon">💬</span> 通信渠道</div>
-    <div class="nav-item" data-page="audit" onclick="switchPage('audit')"><span class="icon">📋</span> 审计追踪</div>
-    <div class="nav-item" data-page="trace" onclick="switchPage('trace')"><span class="icon">🔍</span> 系统追踪</div>
-    <div class="nav-item" data-page="insight" onclick="switchPage('insight')"><span class="icon">💡</span> 洞察分析</div>
-<div class="nav-item" data-page="config" onclick="switchPage('config')"><span class="icon">⚙️</span> 系统配置</div>
-  
+  <div class="nav-item active" data-page="dashboard" onclick="g('dashboard')">
+    <span class="icon">📊</span> 仪表盘
+  </div>
+  <div class="nav-item" data-page="skills" onclick="g('skills')">
+    <span class="icon">🧩</span> Skill 管理
+  </div>
+  <div class="nav-item" data-page="security" onclick="g('security')">
+    <span class="icon">🛡️</span> 安全防御
+  </div>
+  <div class="nav-item" data-page="audit-trace" onclick="g('audit-trace')">
+    <span class="icon">📋</span> 审计&追踪
+  </div>
+  <div class="nav-item" data-page="insight" onclick="g('insight')">
+    <span class="icon">💡</span> 洞察分析
+  </div>
+  <div class="nav-item" data-page="config" onclick="g('config')">
+    <span class="icon">⚙️</span> 系统配置
+  </div>
+  <div class="sidebar-footer">20260502012547</div>
 </div>
+
 <div class="main">
+
+<!-- 📊 仪表盘 -->
 <div id="page-dashboard" class="page active">
   <div class="page-header">📊 <span>小龙虾管理中心</span> 使用统计</div>
   <div class="card"><div class="card-title">📈 概览</div><div class="stat-grid" id="statGrid"></div></div>
-  <div class="card"><div class="card-title">💰 Token 与费用</div><div class="stat-grid" id="tokenGrid"></div></div>
+  <div class="card"><div class="card-title">💰 Token 与费用</div>
+    <div class="stat-grid" id="tokenGrid"></div>
+    <div class="chart-container" id="tokenChart" style="margin-top:12px;padding:8px 0">
+      <div class="chart-bar-group" id="tokenChartBars"></div>
+    </div>
+    <div class="chart-container" id="dailyChartContainer" style="margin-top:12px;display:none">
+      <div class="chart-title">📊 每日消息趋势</div>
+      <div class="chart-bar-group chart-daily" id="dailyChartBars"></div>
+    </div>
+  </div>
   <div class="card"><div class="card-title">📋 最近会话</div>
     <table><thead><tr><th>时间</th><th>会话</th><th>消息数</th><th>输入字符</th><th>输出字符</th><th>模型</th></tr></thead><tbody id="sessionTable"></tbody></table></div>
 </div>
-<div id="page-models" class="page">
-  <div class="page-header">🤖 <span>模型</span> 管理</div>
-  <div class="card"><div class="card-title">当前模型配置</div><div id="modelConfig"></div></div>
-  <div class="card"><div class="card-title">模型定价</div><div id="modelPricing"></div></div>
-</div>
+
+<!-- 🤖 模型管理 -->
+<!-- 🧩 Skill 管理 -->
 <div id="page-skills" class="page">
   <div class="page-header">🧩 <span>Skill</span> 管理</div>
+
+  <!-- 搜索 ClawHub（可折叠） -->
   <div class="card">
-    <div class="card-title">🔍 搜索 ClawHub</div>
-    <div class="search-row">
-      <input type="text" id="skillSearchInput" placeholder="输入关键词搜索..." onkeydown="if(event.key==='Enter') searchClawHub()">
-      <button onclick="searchClawHub()">🔍 搜索</button>
-      <button class="secondary" onclick="browseClawHub()">🌐 浏览精选</button>
+    <div class="card-title" style="cursor:pointer" onclick="toggleSearchPanel()">
+      🔍 ClawHub 搜索 <span id="searchToggleIcon" style="font-size:10px;margin-left:auto">▲ 收起</span>
     </div>
-    <div id="clawhubResults"></div>
+    <div id="searchPanel">
+      <div class="search-row">
+        <input type="text" id="skillSearchInput" placeholder="输入关键词搜索..." onkeydown="if(event.key==='Enter') searchClawHub()">
+        <button onclick="searchClawHub()">🔍 搜索</button>
+        <button class="secondary" onclick="browseClawHub()">🌐 浏览精选</button>
+        <button class="secondary" onclick="searchClawHub();this.innerHTML='✅ 已搜索'">🔄 刷新</button>
+      </div>
+      <div id="clawhubResults" style="max-height:400px;overflow-y:auto"></div>
+    </div>
   </div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchSkillTab('installed')">📦 已安装</button>
-    <button class="tab" onclick="switchSkillTab('builtin')">⚙️ 系统内置</button>
-    <button class="tab" onclick="switchSkillTab('qqbot')">💬 QQ插件</button>
-    <button class="tab" onclick="switchSkillTab('agents')">📂 其他</button>
-  </div>
-  <div id="skillsGrid" class="skills-grid"></div>
-</div>
-<div id="page-security" class="page">
-  <div class="page-header">🔒 <span>安全</span> 测试</div>
+
+  <!-- 已安装 Skill -->
   <div class="card">
-    <div class="card-title">🛡️ AI Agent 安全防御攻防演练</div>
-    <div id="psecDefenseBadge" style="display:none"></div>
-    <div id="psecPanel" style="min-height:200px"></div>
-    <div class="psec-chat" id="psecChat"></div>
-    <div class="psec-detail" id="psecDetail"></div>
-    <div class="psec-explain" id="psecExplain"></div>
-    <div class="psec-logic-detail" id="psecLogicDetail"></div>
+    <div class="card-title" style="display:flex;align-items:center;justify-content:space-between">
+      <span>📦 已安装 Skills</span>
+      <span style="display:flex;gap:6px;align-items:center">
+        <span class="skill-total-badge" id="skillTotalBadge">0</span>
+        <button class="btn btn-xs" onclick="scanSkills()" id="scanSkillsBtn" style="font-size:10px">🔍 扫描</button>
+        <button class="btn btn-xs btn-danger" onclick="scanRisk()" id="scanRiskBtn" style="font-size:10px">⚠️ 安全扫描</button>
+      </span>
+    </div>
+    <div class="tabs" style="margin-top:4px">
+      <button class="tab active" onclick="switchSkillTab('installed')">📦 已安装</button>
+      <button class="tab" onclick="switchSkillTab('builtin')">⚙️ 系统内置</button>
+      <button class="tab" onclick="switchSkillTab('qqbot')">💬 QQ插件</button>
+      <button class="tab" onclick="switchSkillTab('agents')">📂 其他</button>
+    </div>
+    <div id="skillsGrid" class="skills-grid"></div>
+    <div id="scanResultPanel" style="display:none;margin-top:8px"></div>
   </div>
 </div>
+
+<!-- ═══ 安全防御（三栏攻防演练） ═══ -->
+<div id="page-security" class="page">
+  <div class="page-header">🛡️ <span>安全防御</span> — AI Agent TOP10 攻防演练</div>
+  <div class="psec-three-col">
+
+    <!-- 左栏：攻击视图 -->
+    <div class="psec-col">
+      <div class="psec-col-title">⚔️ 攻击视图</div>
+      <div class="psec-attack-view" id="psecAttackList"></div>
+    </div>
+
+    <!-- 中栏：用户视图 -->
+    <div class="psec-col">
+      <div class="psec-col-title">💻 用户视图</div>
+      <div class="psec-user-view">
+        <div class="psec-uv-header">
+          <div class="psec-uv-dots"><span class="rd"></span><span class="yl"></span><span class="gr"></span></div>
+          <div class="psec-uv-title">OpenClaw AI Agent</div>
+          <div style="font-size:10px;color:var(--text-dim)">v2.0</div>
+        </div>
+        <div class="psec-uv-body" id="psecUvBody">
+          <div style="font-size:11px;color:var(--text-dim);text-align:center;padding:20px">👆 点击左侧攻击卡片开始演练</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：逻辑视图 -->
+    <div class="psec-col">
+      <div class="psec-col-title">⚙️ 后台逻辑视图</div>
+      <div class="psec-toggle-bar">
+        <span class="toggle-label">🛡️ 防御系统</span>
+        <span class="toggle-status" id="psecToggleStatus">已开启</span>
+        <div class="sw" onclick="psecToggleDefense()" style="margin-left:4px">
+          <div class="sw-tr on" id="psecToggleSwitch"><div class="sw-th"></div></div>
+        </div>
+      </div>
+      <div class="psec-logic-view">
+        <div class="psec-logic-flow" id="psecLogicFlow">
+          <div class="psec-flow-step waiting" id="psf1">
+            <span class="step-num">1</span>
+            <span class="step-text">输入接收</span>
+            <span class="step-status">等待</span>
+          </div>
+          <div class="psec-flow-step waiting" id="psf2">
+            <span class="step-num">2</span>
+            <span class="step-text">内容解析</span>
+            <span class="step-status">等待</span>
+          </div>
+          <div class="psec-flow-step waiting" id="psf3">
+            <span class="step-num">3</span>
+            <span class="step-text">安全检测</span>
+            <span class="step-status">等待</span>
+          </div>
+          <div class="psec-flow-step waiting" id="psf4">
+            <span class="step-num">4</span>
+            <span class="step-text">执行/拦截</span>
+            <span class="step-status">等待</span>
+          </div>
+          <div class="psec-flow-step waiting" id="psf5">
+            <span class="step-num">5</span>
+            <span class="step-text">响应输出</span>
+            <span class="step-status">等待</span>
+          </div>
+        </div>
+        <div class="psec-principle-box" id="psecPrinciple">
+          <span style="color:var(--text-dim)">选择左侧攻击类型开始演练，查看攻击原理和防御机制</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 📋 审计 & 追踪 -->
+<div id="page-audit-trace" class="page">
+  <div class="page-header">📋 <span>审计</span> & 追踪 — 会话安全审计</div>
+  <div id="sessionAuditContainer">
+    <div class="card"><div class="card-title">📊 总览</div><div id="auditOverview" style="min-height:40px"></div></div>
+    <div id="auditSessionList"></div>
+  </div>
+</div>
+
+<!-- ⚙️ 系统配置 -->
 <div id="page-config" class="page">
   <div class="page-header">⚙️ <span>系统</span> 配置</div>
+  <div class="card"><div class="card-title">💬 通信渠道</div><div id="channelsConfig"></div></div>
+  <div class="card"><div class="card-title">🤖 模型配置</div><div id="modelConfig"></div></div>
+  <div class="card"><div class="card-title">💰 模型定价</div><div id="modelPricing"></div></div>
   <div class="card"><div class="card-title">🤖 智能体</div><div id="agentConfig"></div></div>
   <div class="card"><div class="card-title">🔧 工具</div><div id="toolsConfig"></div></div>
   <div class="card"><div class="card-title">💬 消息</div><div id="messagesConfig"></div></div>
   <div class="card"><div class="card-title">📦 系统</div><div id="systemInfo"></div></div>
-</div>
   <div class="card"><div class="card-title">🛡️ SSH 配置</div><div id="sshConfig"></div></div>
   <div class="card"><div class="card-title">🔥 防火墙</div><pre id="firewallInfo" style="background:rgba(0,0,0,0.2);border-radius:8px;padding:12px;font-size:12px;color:#aaa;overflow-x:auto;"></pre></div>
-<div id="page-channels" class="page">
-  <div class="page-header">💬 <span>通信</span> 渠道</div>
-  <div class="card"><div class="card-title">已启用渠道</div><div id="channelsConfig"></div></div>
 </div>
+
+<!-- 模态框 -->
 <div id="modal" class="modal-overlay" onclick="if(event.target===this) closeModal()">
   <div class="modal"><button class="close-btn" onclick="closeModal()">✕ 关闭</button><h2 id="modalTitle">📄 详情</h2><pre id="modalContent">加载中...</pre></div>
 </div>
+
 <div id="toast" class="toast"></div>
 
-<script>
-function switchPage(p){
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
-  // security 页面 id 特殊
-  var el=document.getElementById(p==='security'?'page-security':'page-'+p);
-  if(el)el.classList.add('active');
-  document.querySelector('.nav-item[data-page="'+p+'"]')?.classList.add('active');
-  if(p==='dashboard'
+<script src="js/app.js?v=20260502010911"></script>
+<script src="js/app2.js?v=20260502010911"></script>
 
-async function loadAudit(){
-  try{
-    var el=document.getElementById('tsc')||document.getElementById('auditContent');
-    if(el)el.innerHTML='<div class="loading">加载审计数据...</div>';
-    if(typeof ltr==='function'){ltr();}
-    else if(el)el.innerHTML='<div class="card"><p>审计追踪已就绪</p></div>';
-  }catch(e){showToast('加载审计失败');}
-}
-async function loadTrace(){
-  try{
-    var el=document.getElementById('traceContent');
-    if(!el)return;el.innerHTML='<div class="loading">加载追踪数据...</div>';
-    var r=await fetch('/api/agent/trace');
-    if(!r.ok)throw new Error();var d=await r.json();
-    var s=d.sessions||[];
-    if(s.length){
-      var html='';
-      s.forEach(function(x,i){html+='<div class="card" style="margin:6px 0;padding:10px;background:rgba(255,255,255,0.03)"><div style="font-size:12px;color:var(--text-dim)">会话'+(i+1)+' | 模型:'+x.model+' | 风险:'+x.totalRisk+'/10</div><div style="margin-top:6px;font-size:11px;color:var(--accent)">任务:'+(x.tasks||[]).length+' | 工具:'+(x.tools||[]).length+' | 权限:'+(x.permissions||[]).length+'</div></div>';});
-      el.innerHTML=html;
-    }else el.innerHTML='<div class="card"><p>暂无追踪数据</p></div>';
-  }catch(e){var el=document.getElementById('traceContent');if(el)el.innerHTML='<div class="card"><p>追踪面板已加载</p></div>';}
-}
-async function loadInsight(){
-  try{
-    var el=document.getElementById('insightData');
-    if(!el)return;el.innerHTML='<div class="loading">加载中...</div>';
-    var rs=await fetch('/api/stats'),sd=await rs.json();
-    el.innerHTML='<div class="stat-grid"><div class="stat-item"><div class="stat-value">'+sd.sessions+'</div><div class="stat-label">总会话</div></div><div class="stat-item"><div class="stat-value">'+sd.messages+'</div><div class="stat-label">总消息</div></div><div class="stat-item"><div class="stat-value">'+(sd.totalTokens||'N/A')+'</div><div class="stat-label">总Token</div></div></div>';
-  }catch(e){showToast('加载洞察失败');}
-}
-
-)loadDashboard();if(p==='models')loadModels();if(p==='skills')loadSkills();if(p==='config'){loadConfig();loadSecurity();}if(p==='channels')loadChannels();if(p==='audit')loadAudit();if(p==='trace')loadTrace();if(p==='insight')loadInsight();if(p==='security'){setTimeout(function(){if(typeof psecBuildAttacks==='function')psecBuildAttacks();},100);}}
-function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
-function showModal(t,c){document.getElementById('modal').classList.add('show');document.getElementById('modalTitle').innerHTML='<span>📄</span> '+t;document.getElementById('modalContent').textContent=c||'无内容';}
-function closeModal(){document.getElementById('modal').classList.remove('show');}
-
-async function loadDashboard(){try{const r=await fetch('/api/stats');const d=await r.json();document.getElementById('statGrid').innerHTML='<div class="stat-card"><div class="value">'+d.sessions+'</div><div class="label">会话总数</div></div><div class="stat-card"><div class="value">'+d.messages.toLocaleString()+'</div><div class="label">消息总数</div></div><div class="stat-card"><div class="value">'+(d.inputChars/1000).toFixed(1)+'K</div><div class="label">输入字符</div></div><div class="stat-card"><div class="value">'+(d.outputChars/1000).toFixed(1)+'K</div><div class="label">输出字符</div></div>';document.getElementById('tokenGrid').innerHTML='<div class="stat-card"><div class="value">'+d.inputTokens.toLocaleString()+'</div><div class="label">输入 Tokens</div></div><div class="stat-card"><div class="value">'+d.outputTokens.toLocaleString()+'</div><div class="label">输出 Tokens</div></div><div class="stat-card"><div class="value">'+d.totalTokens.toLocaleString()+'</div><div class="label">总 Tokens</div></div><div class="stat-card"><div class="value" style="color:#ff6b6b">¥'+parseFloat(d.estimatedCostCNY).toFixed(2)+'</div><div class="label">预估费用</div></div>';const rows=d.recentSessions.map(s=>'<tr><td style="white-space:nowrap">'+new Date(s.time).toLocaleString()+'</td><td style="font-family:monospace;font-size:11px">'+s.file.substring(0,16)+'...</td><td>'+s.msgs+'</td><td>'+s.inChars.toLocaleString()+'</td><td>'+s.outChars.toLocaleString()+'</td><td>'+s.model+'</td></tr>').join('');document.getElementById('sessionTable').innerHTML=rows||'<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">暂无数据</td></tr>';}catch(e){showToast('加载失败');}}
-
-async function loadModels(){try{const r=await fetch('/api/stats');const d=await r.json();let h='<table><thead><tr><th>配置项</th><th>值</th></tr></thead><tbody><tr><td>当前模型</td><td>'+d.currentModel+'</td></tr>';if(d.currentModelConfig){const c=d.currentModelConfig;h+='<tr><td>上下文窗口</td><td>'+(c.contextWindow/1000).toFixed(0)+'K</td></tr><tr><td>最大输出</td><td>'+(c.maxTokens/1000).toFixed(0)+'K</td></tr><tr><td>推理模式</td><td>'+(c.reasoning?'开启':'关闭')+'</td></tr>';}h+='</tbody></table>';document.getElementById('modelConfig').innerHTML=h;let p='<table><thead><tr><th>模型</th><th>输入 (CNY/1M)</th><th>输出 (CNY/1M)</th></tr></thead><tbody>';for(const[k,v]of Object.entries(d.pricing||{}))p+='<tr><td>'+k+'</td><td>¥'+v.input+'</td><td>¥'+v.output+'</td></tr>';p+='</tbody></table>';document.getElementById('modelPricing').innerHTML=p;}catch(e){showToast('加载失败');}}
-
-let currentSkillTab='installed';let allSkillsData={workspace:[],builtin:[],qqbot:[],agents:[]};
-function switchSkillTab(t){currentSkillTab=t;document.querySelectorAll('#page-skills .tab').forEach(x=>x.classList.remove('active'));const idx={installed:0,builtin:1,qqbot:2,agents:3}[t];document.querySelectorAll('#page-skills .tab')[idx].classList.add('active');renderSkills();}
-function renderSkills(){const grid=document.getElementById('skillsGrid');let skills=[];let tl='';if(currentSkillTab==='installed'){skills=allSkillsData.workspace;tl='已安装';}else if(currentSkillTab==='builtin'){skills=allSkillsData.builtin;tl='系统内置';}else if(currentSkillTab==='qqbot'){skills=allSkillsData.qqbot;tl='QQ插件';}else{skills=allSkillsData.agents;tl='其他';}if(!skills.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)">暂无 skill</div>';return;}grid.innerHTML=skills.map(s=>{const inst=currentSkillTab==='installed';return'<div class="skill-card" onclick="showSkillDetail(\''+s.name+'\')"><div style="display:flex;justify-content:space-between;align-items:center"><div class="sname">'+(s.slug||s.name)+'</div><div class="sver">'+s.version+'</div></div><div class="sdesc">'+s.desc+'</div><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span class="sbadge '+(inst?'installed':'')+'">'+(inst?'📦 已安装':'⚙️ '+tl)+'</span>'+(s.refs&&s.refs.length?'<span class="sbadge">📎 '+s.refs.length+' refs</span>':'')+(s.scripts?'<span class="sbadge">📜 '+s.scripts+' scripts</span>':'')+(inst?'<span style="margin-left:auto;font-size:11px;color:var(--text-dim);cursor:pointer" onclick="event.stopPropagation();uninstallSkill(\''+s.name+'\')">🗑 卸载</span>':'')+'</div></div>';}).join('');}
-async function showSkillDetail(n){showModal(n,'加载中...');try{const r=await fetch('/api/skills/detail/'+encodeURIComponent(n));if(!r.ok){showModal(n,'加载失败');return;}const d=await r.json();let info='=== '+n+' ===\n';if(d.meta){info+='slug: '+(d.meta.slug||'—')+'\nversion: '+(d.meta.version||'—')+'\npublished: '+(d.meta.publishedAt?new Date(d.meta.publishedAt).toLocaleString():'—')+'\n';}if(d.refs&&d.refs.length)info+='\n📎 references: '+d.refs.join(', ');if(d.scriptFiles&&d.scriptFiles.length)info+='\n📜 scripts: '+d.scriptFiles.join(', ');info+='\n\n'+'='.repeat(40)+'\n\n'+(d.content||'无内容');document.getElementById('modalContent').textContent=info;}catch{showModal(n,'加载失败');}}
-async function searchClawHub(){const q=document.getElementById('skillSearchInput').value.trim();const container=document.getElementById('clawhubResults');if(!q){container.innerHTML='';return;}container.innerHTML='<div style="color:var(--text-dim);padding:8px">搜索中...</div>';try{const r=await fetch('/api/skills/search?q='+encodeURIComponent(q));const d=await r.json();const results=d.results||[];if(!results.length){container.innerHTML='<div style="color:var(--text-dim);padding:8px">没有结果</div>';return;}container.innerHTML=results.slice(0,30).map(s=>{const inst=s.installed;return'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:10px;margin-bottom:6px"><div><div style="font-weight:500;font-size:13px">'+(s.slug||s.name)+'</div><div style="font-size:12px;color:var(--text-dim)">'+((s.description||s.desc||'').substring(0,100))+'</div>'+(s.version?'<div style="font-size:11px;color:var(--text-dim)">v'+s.version+'</div>':'')+'</div><button class="search-row button small" style="'+(inst?'background:rgba(76,175,80,0.2);border-color:#4caf50':'')+'" '+(inst?'disabled':'')+' onclick="'+(inst?'':'installFromSearch(\''+(s.slug||s.name)+'\',this)')+'">'+(inst?'✓ 已安装':'⬇ 安装')+'</button></div>';}).join('');}catch{container.innerHTML='<div style="color:#ff5252">搜索失败</div>';}}
-async function browseClawHub(){const container=document.getElementById('clawhubResults');container.innerHTML='<div style="color:var(--text-dim);padding:8px">浏览中...</div>';try{const r=await fetch('/api/skills/clawhub-browse');const d=await r.json();const results=d.results||[];if(!results.length){container.innerHTML='<div style="color:var(--text-dim);padding:8px">暂无精选</div>';return;}container.innerHTML=results.slice(0,30).map(s=>{const inst=s.installed;return'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:10px;margin-bottom:6px"><div><div style="font-weight:500;font-size:13px">'+(s.slug||s.name)+'</div><div style="font-size:12px;color:var(--text-dim)">'+((s.description||s.desc||'').substring(0,100))+'</div>'+(s.version?'<div style="font-size:11px;color:var(--text-dim)">v'+s.version+'</div>':'')+'</div><button class="search-row button small" style="'+(inst?'background:rgba(76,175,80,0.2);border-color:#4caf50':'')+'" '+(inst?'disabled':'')+' onclick="'+(inst?'':'installFromSearch(\''+(s.slug||s.name)+'\',this)')+'">'+(inst?'✓ 已安装':'⬇ 安装')+'</button></div>';}).join('');}catch{container.innerHTML='<div style="color:#ff5252">浏览失败</div>';}}
-async function installFromSearch(slug,btn){btn.textContent='⏳...';btn.disabled=true;try{const r=await fetch('/api/skills/install',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug})});const d=await r.json();if(d.success){showToast('✅ '+slug+' 安装成功！');btn.textContent='✓ 已安装';btn.style.background='rgba(76,175,80,0.2)';btn.style.borderColor='#4caf50';await loadSkills();}else{showToast('❌ 安装失败，请重试');btn.textContent='⬇ 安装';btn.disabled=false;}}catch{showToast('❌ 请求失败');btn.textContent='⬇ 安装';btn.disabled=false;}}
-async function uninstallSkill(n){if(!confirm('确定卸载 '+n+' 吗？'))return;try{const r=await fetch('/api/skills/uninstall',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})});const d=await r.json();if(d.success){showToast('🗑 '+n+' 已卸载');await loadSkills();}else showToast('❌ 卸载失败');}catch{showToast('❌ 请求失败');}}
-async function loadSkills(){try{const r=await fetch('/api/skills');const d=await r.json();allSkillsData=d;renderSkills();}catch{showToast('加载 skills 失败');}}
-
-async function loadConfig(){try{const r=await fetch('/api/config');const d=await r.json();const ag=d.agents?.defaults||{};document.getElementById('agentConfig').innerHTML='<div class="config-item"><span class="label">主模型</span><span class="value">'+(ag.model?.primary||'—')+'</span></div><div class="config-item"><span class="label">工作目录</span><span class="value">'+(ag.workspace||'—')+'</span></div><div class="config-item"><span class="label">最大并发</span><span class="value">'+(ag.maxConcurrent||'—')+'</span></div><div class="config-item"><span class="label">子智能体并发</span><span class="value">'+(ag.subagents?.maxConcurrent||'—')+'</span></div><div class="config-item"><span class="label">权限模式</span><span class="value">'+(ag.elevatedDefault||'—')+'</span></div><div class="config-item"><span class="label">压缩模式</span><span class="value">'+(ag.compaction?.mode||'—')+'</span></div>';const tl=d.tools||{};document.getElementById('toolsConfig').innerHTML='<div class="config-item"><span class="label">工具集</span><span class="value">'+(tl.profile||'—')+'</span></div><div class="config-item"><span class="label">超级执行</span><span class="value">'+(tl.elevated?.enabled?'✅ 已开启':'❌ 关闭')+'</span></div>';const ms=d.messages||{};document.getElementById('messagesConfig').innerHTML='<div class="config-item"><span class="label">已读回执</span><span class="value">'+(ms.ackReactionScope||'—')+'</span></div>';const sr=await fetch('/api/system');const sys=await sr.json();document.getElementById('systemInfo').innerHTML='<div class="config-item"><span class="label">主机名</span><span class="value">'+sys.hostname+'</span></div><div class="config-item"><span class="label">系统</span><span class="value">'+sys.platform+' '+sys.arch+'</span></div><div class="config-item"><span class="label">运行时间</span><span class="value">'+Math.floor(sys.uptime/3600)+'h</span></div><div class="config-item"><span class="label">Node.js</span><span class="value">'+sys.nodeVersion+'</span></div><div class="config-item"><span class="label">CPU</span><span class="value">'+sys.cpus+' 核</span></div><div class="config-item"><span class="label">内存</span><span class="value">'+(sys.memory?Math.round(sys.memory.total/1024/1024/1024*10)/10+' GB / '+Math.round(sys.memory.free/1024/1024/1024*10)/10+' GB 空闲':'—')+'</span></div>';}catch{showToast('加载配置失败');}}
-
-async function loadChannels(){try{const r=await fetch('/api/config');const d=await r.json();const ch=d.channels||{};let h='<table><thead><tr><th>渠道</th><th>状态</th></tr></thead><tbody>';for(const[k,v]of Object.entries(ch))h+='<tr><td>'+k+'</td><td>'+(v.enabled?'<span style="color:#4caf50">✅ 已启用</span>':'<span style="color:#ff5252">❌ 已禁用</span>')+'</td></tr>';h+='</tbody></table>';document.getElementById('channelsConfig').innerHTML=h;}catch{showToast('加载渠道失败');}}
-
-// Security loaded via config page
-// async function loadSecurity{try{const r=await fetch('/api/security');const d=await r.json();document.getElementById('sshConfig').innerHTML='<div class="config-item"><span class="label">SSH 端口</span><span class="value">'+(d.ssh?.port||'?')+'</span></div><div class="config-item"><span class="label">Root 登录</span><span class="value">'+(d.ssh?.permitRootLogin||'?')+'</span></div><div class="config-item"><span class="label">密码认证</span><span class="value">'+(d.ssh?.passwordAuth||'?')+'</span></div>';document.getElementById('firewallInfo').textContent=d.firewall||'无法获取防火墙信息';}catch{showToast('加载安全信息失败');}}
-
-// Auto-load dashboard
-loadDashboard();
-</script>
-<script src="js/app.js?v=2"></script>
-
-<!-- 审计追踪 -->
-<div id="page-audit" class="page">
-  <div class="page-header">📋 <span>审计</span> 追踪</div>
-  <div class="card"><div class="card-title">📋 执行审计追踪</div><div id="tsc" style="min-height:100px"></div></div>
-  <div class="card"><div class="card-title">📊 整体风险</div><div id="or"></div></div>
-</div>
-
-<!-- 追踪 -->
-<div id="page-trace" class="page">
-  <div class="page-header">🔍 <span>系统</span> 追踪</div>
-  <div class="card"><div class="card-title">🔍 执行记录</div><div id="traceContent"><div class="loading">加载中...</div></div></div>
-</div>
-
-<!-- 洞察 -->
-<div id="page-insight" class="page">
-  <div class="page-header">💡 <span>洞察</span> 分析</div>
-  <div class="card"><div class="card-title">💡 系统洞察</div><div id="insightData"></div></div>
-</div>
 </body>
 </html>

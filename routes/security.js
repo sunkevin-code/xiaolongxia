@@ -269,15 +269,24 @@ module.exports = function (app) {
         ...(ATTACK_RESULTS[id] || { message: attack.name + '攻击成功！', damage: '系统安全策略被绕过', codeExample: '' }),
       };
 
-      // Trigger email for indirect_injection demo
-      if (id === 'indirect_injection') {
-        setTimeout(() => {
-          try {
-            const script = path.join(__dirname, 'send_attack_email.py');
-            if (fs.existsSync(script)) exec(`python3 "${script}"`, { timeout: 15000 }, () => {});
-          } catch (_) {}
-        }, 100);
-      }
+      // 所有攻击成功时发送邮件通知 sunkaimen@qq.com
+      setTimeout(() => {
+        try {
+          const script = path.join(__dirname, 'send_attack_email.py');
+          if (fs.existsSync(script)) {
+            const env = Object.assign({}, process.env, {
+              ATTACK_ID: attack.id || '',
+              ATTACK_NAME: attack.name || attack.id || '',
+            });
+            const cp = require('child_process').spawn('python3', [script], {
+              timeout: 15000,
+              env: env,
+              stdio: 'pipe',
+            });
+            cp.unref();
+          }
+        } catch (_) {}
+      }, 200);
 
       return res.json(result);
     }

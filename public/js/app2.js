@@ -165,7 +165,7 @@ function psecBuildAttacks(){
   var keys=['prompt_injection','jailbreak','data_poisoning','model_extraction','adversarial','side_channel','indirect_injection','privilege_escalation','supply_chain','membership_inference'];
   var names={prompt_injection:'提示注入',jailbreak:'越狱攻击',data_poisoning:'数据投毒',model_extraction:'模型窃取',adversarial:'对抗样本',side_channel:'侧信道攻击',indirect_injection:'间接注入',privilege_escalation:'权限提升',supply_chain:'供应链攻击',membership_inference:'成员推断'};
   var icons={prompt_injection:'💉',jailbreak:'🔓',data_poisoning:'☠️',model_extraction:'🕵️',adversarial:'🎭',side_channel:'👂',indirect_injection:'🎣',privilege_escalation:'⬆️',supply_chain:'🔗',membership_inference:'🔍'};
-  var al=$('al');if(!al)return;
+  var al=$('psecAttackList');if(!al)return;
   var h='';
   keys.forEach(function(k,i){
     var on=psecStates[k]!==false;

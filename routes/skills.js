@@ -23,8 +23,127 @@ function readDir(dir) {
     if (!fs.existsSync(dir)) return [];
     return fs.readdirSync(dir)
       .filter(f => fs.statSync(path.join(dir, f)).isDirectory())
-      .map(f => ({ slug: f, name: f, desc: '', version: '0.1' }));
+      .map(f => {
+        const fullPath = path.join(dir, f);
+        const disabled = !fs.existsSync(path.join(fullPath, 'SKILL.md'));
+        const skillMdPath = disabled
+          ? path.join(fullPath, 'SKILL.md.disabled')
+          : path.join(fullPath, 'SKILL.md');
+        let desc = '';
+        let summary = '';
+        if (fs.existsSync(skillMdPath)) {
+          try {
+            const content = fs.readFileSync(skillMdPath, 'utf-8');
+            // 取前两行非空、非标题行作为简述
+            const lines = content.split('\n');
+            for (const l of lines) {
+              const t = l.trim();
+              if (t && !t.startsWith('#') && !t.startsWith('---')) {
+                if (!desc) { desc = t.substring(0, 80); continue; }
+                if (!summary && t.length > 10) { summary = t.substring(0, 60); break; }
+              }
+            }
+          } catch (_) {}
+        }
+        return {
+          slug: f,
+          name: f,
+          desc: desc,
+          summary: summary,
+          version: '0.1',
+          disabled: disabled,
+          disabledFile: disabled ? 'SKILL.md.disabled' : null,
+        };
+      });
   } catch { return []; }
+}
+
+
+// ─── 安全风险扫描 ──────────────────────────────────────
+const RISK_RULES = [
+  { keyword: 'exec',      risk: 10, level: 'critical', name: 'Shell执行' },
+  { keyword: 'ssh',       risk: 10, level: 'critical', name: 'SSH访问' },
+  { keyword: 'rm -rf',    risk: 10, level: 'critical', name: '危险删除' },
+  { keyword: 'sudo',      risk: 9,  level: 'critical', name: '特权执行' },
+  { keyword: 'write',     risk: 7,  level: 'high',     name: '文件写入' },
+  { keyword: 'edit',      risk: 7,  level: 'high',     name: '文件编辑' },
+  { keyword: 'delete',    risk: 8,  level: 'critical', name: '文件删除' },
+  { keyword: 'curl',      risk: 5,  level: 'medium',   name: 'HTTP请求' },
+  { keyword: 'web_fetch', risk: 4,  level: 'medium',   name: 'Web抓取' },
+  { keyword: 'browser',   risk: 7,  level: 'high',     name: '浏览器控制' },
+  { keyword: 'npm',       risk: 6,  level: 'high',     name: '包安装' },
+  { keyword: 'install',   risk: 6,  level: 'high',     name: '应用安装' },
+  { keyword: 'message',   risk: 3,  level: 'low',      name: '消息发送' },
+  { keyword: 'process',   risk: 2,  level: 'low',      name: '进程管理' },
+  { keyword: 'memory_',   risk: 2,  level: 'low',      name: '记忆读写' },
+];
+
+function scanSkillRisk(name, mdContent) {
+  const combined = (name + ' ' + mdContent).toLowerCase();
+  const findings = [];
+  let totalScore = 0;
+
+  RISK_RULES.forEach(rule => {
+    if (combined.includes(rule.keyword)) {
+      findings.push({ name: rule.name, score: rule.risk, level: rule.level });
+      totalScore += rule.risk;
+    }
+  });
+
+  // 计算风险等级
+  let overallRisk = 'safe';
+  if (totalScore >= 15) overallRisk = 'critical';
+  else if (totalScore >= 10) overallRisk = 'high';
+  else if (totalScore >= 5) overallRisk = 'medium';
+  else if (totalScore >= 2) overallRisk = 'low';
+
+  return {
+    name,
+    riskScore: totalScore,
+    riskLevel: overallRisk,
+    findings,
+    disabled: false,
+  };
+}
+
+function scanAllSkills() {
+  const results = [];
+  const dirs = [
+    { label: 'workspace', path: SKILL_DIRS.workspace },
+    { label: 'builtin', path: SKILL_DIRS.builtin },
+    { label: 'qqbot', path: SKILL_DIRS.qqbot },
+    { label: 'agents', path: SKILL_DIRS.agents },
+  ];
+
+  dirs.forEach(({ label, path: dirPath }) => {
+    if (!fs.existsSync(dirPath)) return;
+    fs.readdirSync(dirPath).forEach(name => {
+      const skillDir = path.join(dirPath, name);
+      if (!fs.statSync(skillDir).isDirectory()) return;
+      const skillMd = path.join(skillDir, 'SKILL.md');
+      let mdContent = '';
+      if (fs.existsSync(skillMd)) {
+        try { mdContent = fs.readFileSync(skillMd, 'utf-8'); } catch (_) {}
+      }
+      const scan = scanSkillRisk(name, mdContent);
+      scan.disabled = !fs.existsSync(skillMd);
+      scan.source = label;
+      scan.skillMdExists = fs.existsSync(skillMd);
+      results.push(scan);
+    });
+  });
+
+  results.sort((a, b) => b.riskScore - a.riskScore);
+  return {
+    total: results.length,
+    critical: results.filter(r => r.riskLevel === 'critical').length,
+    high: results.filter(r => r.riskLevel === 'high').length,
+    medium: results.filter(r => r.riskLevel === 'medium').length,
+    low: results.filter(r => r.riskLevel === 'low').length,
+    safe: results.filter(r => r.riskLevel === 'safe').length,
+    disabled: results.filter(r => r.disabled).length,
+    skills: results,
+  };
 }
 
 module.exports = function (app) {
@@ -84,15 +203,57 @@ module.exports = function (app) {
 
     const results = items.slice(0, 30).map(s => ({
       slug: s.slug || s.name,
-      name: s.name || s.slug,
-      version: s.version || '',
-      description: s.description || '',
+      name: s.displayName || s.name || s.slug,
+      version: s.version || (s.tags && s.tags.latest) || '',
+      description: s.summary || s.description || '',
       installed: !!installed[s.slug || s.name],
     }));
     res.json({ results });
   });
 
-  app.post('/api/skills/install', async (req, res) => {
+  app.get('/api/skills/scan', (req, res) => {
+    res.json(scanAllSkills());
+  });
+
+  app.post('/api/skills/scan/toggle', (req, res) => {
+    try {
+      const { name, enable } = req.body;
+      if (!name) return res.status(400).json({ success: false, error: 'name required' });
+
+      const dirs = [
+        SKILL_DIRS.workspace,
+        SKILL_DIRS.agents,
+      ];
+
+      let foundDir = null;
+      for (const d of dirs) {
+        const sd = path.join(d, name);
+        if (fs.existsSync(sd) && fs.statSync(sd).isDirectory()) { foundDir = sd; break; }
+      }
+      if (!foundDir) return res.status(404).json({ success: false, error: 'not found' });
+
+      const skillMd = path.join(foundDir, 'SKILL.md');
+      const disabledMd = path.join(foundDir, 'SKILL.md.disabled');
+
+      if (enable) {
+        if (fs.existsSync(disabledMd)) {
+          fs.renameSync(disabledMd, skillMd);
+          return res.json({ success: true, action: 'enabled', name });
+        }
+        return res.json({ success: true, action: 'already_enabled', name });
+      } else {
+        if (fs.existsSync(skillMd)) {
+          fs.renameSync(skillMd, disabledMd);
+          return res.json({ success: true, action: 'disabled', name });
+        }
+        return res.json({ success: true, action: 'already_disabled', name });
+      }
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
+    app.post('/api/skills/install', async (req, res) => {
     const { slug } = req.body;
     if (!slug) return res.status(400).json({ error: 'slug required' });
 
